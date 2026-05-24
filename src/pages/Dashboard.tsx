@@ -9,6 +9,7 @@ export function Dashboard({ data, setPage, selectSession }: { data: AppData; set
   const review = computeWeeklyReview(data);
   const sessions = getWeekSessions(data);
   const recovery = getWeekRecovery(data);
+  const hasRecoveryData = recovery.some((log) => log.sleepHours > 0 || log.steps > 0 || log.energy > 0);
   const next = sessions.find((session) => session.status === "planned") ?? sessions[0];
   const chart = recovery.map((log) => ({ name: log.date.slice(5), Сон: log.sleepHours, Шаги: Math.round(log.steps / 1000) }));
 
@@ -32,7 +33,7 @@ export function Dashboard({ data, setPage, selectSession }: { data: AppData; set
           <p className="text-sm text-white/55">Weekly score</p>
           <div className="mt-4 flex items-end gap-2"><span className="text-6xl font-black">{review.weeklyScore}</span><span className="pb-2 text-white/45">/100</span></div>
           <Progress value={review.weeklyScore} />
-          <p className="mt-3 text-sm text-white/58">{review.weeklyScore >= 70 ? "Система работает. Держи ритм." : "Главный рычаг недели - восстановление и стабильность."}</p>
+          <p className="mt-3 text-sm text-white/58">{review.completedWorkouts === 0 && !hasRecoveryData ? "Начни заполнять тренировки и восстановление — score появится честно." : review.weeklyScore >= 70 ? "Система работает. Держи ритм." : "Главный рычаг недели - восстановление и стабильность."}</p>
         </Card>
         <Stat label="Тренировки" value={`${review.completedWorkouts}/${review.plannedWorkouts}`} sub={`${Math.round((review.completedWorkouts / review.plannedWorkouts) * 100)}% выполнения`} />
         <Stat label="Средний сон" value={`${review.averageSleep.toFixed(1)} ч`} sub={`цель ${data.settings.sleepGoal} ч`} />

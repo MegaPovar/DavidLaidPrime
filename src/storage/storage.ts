@@ -1,9 +1,10 @@
-import { addDays, parseISO, subDays } from "date-fns";
+import { addDays, parseISO } from "date-fns";
 import { AppData, DailyRecoveryLog, ExerciseLog, WorkoutSession } from "../types";
 import { workoutTemplates } from "../data/workoutPlan";
 import { currentWeekStart, isoDate } from "../utils/dates";
 
-const STORAGE_KEY = "muscle-os:v1";
+const STORAGE_KEY = "muscle-os:v2";
+const LEGACY_STORAGE_KEYS = ["muscle-os:v1"];
 
 const makeExerciseLog = (templateId: string): ExerciseLog[] => {
   const template = workoutTemplates.find((item) => item.id === templateId)!;
@@ -28,27 +29,20 @@ const makeSession = (templateId: string, date: string, index: number): WorkoutSe
   notes: "",
 });
 
-const makeRecovery = (date: string, index: number): DailyRecoveryLog => ({
+const makeRecovery = (date: string): DailyRecoveryLog => ({
   date,
-  sleepHours: [7.5, 8, 6.5, 7, 8.2, 7.2, 7.8][index] ?? 7.5,
-  sleepQuality: [8, 8, 6, 7, 9, 7, 8][index] ?? 7,
-  steps: [8200, 9300, 6700, 10400, 7900, 11200, 7600][index] ?? 8000,
-  energy: [8, 7, 6, 8, 9, 7, 8][index] ?? 7,
-  mood: [8, 8, 6, 7, 9, 7, 8][index] ?? 7,
-  bodyWeight: 82 + index * 0.05,
+  sleepHours: 0,
+  sleepQuality: 0,
+  steps: 0,
+  energy: 0,
+  mood: 0,
+  bodyWeight: 0,
   comment: "",
 });
 
 export const createInitialData = (): AppData => {
   const start = parseISO(currentWeekStart());
   const dates = [isoDate(start), isoDate(addDays(start, 2)), isoDate(addDays(start, 4))];
-  const previous = isoDate(subDays(start, 3));
-  const previousSession = makeSession("upper-b-leg-finisher", previous, 9);
-  previousSession.status = "completed";
-  previousSession.exerciseLogs = previousSession.exerciseLogs.map((log, i) => ({
-    ...log,
-    sets: log.sets.map((set) => ({ ...set, weight: i < 2 ? 45 + i * 10 : 20 + i * 2.5, reps: set.reps + 1, rir: 1, completed: true })),
-  }));
 
   return {
     templates: workoutTemplates,
@@ -56,9 +50,8 @@ export const createInitialData = (): AppData => {
       makeSession("upper-a", dates[0], 0),
       makeSession("lower-shoulders", dates[1], 1),
       makeSession("upper-b-leg-finisher", dates[2], 2),
-      previousSession,
     ],
-    recoveryLogs: Array.from({ length: 7 }, (_, index) => makeRecovery(isoDate(addDays(start, index)), index)),
+    recoveryLogs: Array.from({ length: 7 }, (_, index) => makeRecovery(isoDate(addDays(start, index)))),
     settings: {
       sleepGoal: 8,
       stepsGoal: 8000,
@@ -84,5 +77,6 @@ export const saveData = (data: AppData) => {
 
 export const resetData = () => {
   localStorage.removeItem(STORAGE_KEY);
+  LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
   return createInitialData();
 };
