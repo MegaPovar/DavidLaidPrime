@@ -2,13 +2,17 @@ import { CalendarPlus } from "lucide-react";
 import { AppData, WorkoutSession, WorkoutStatus } from "../types";
 import { Badge, Button, Card, Select } from "../components/ui";
 import { getWeekDays, prettyDate } from "../utils/dates";
+import { WeekNavigator } from "../components/WeekNavigator";
 
-export function CalendarPage({ data, updateSession, selectSession, goWorkout }: { data: AppData; updateSession: (session: WorkoutSession) => void; selectSession: (session: WorkoutSession) => void; goWorkout: () => void }) {
-  const days = getWeekDays();
+export function CalendarPage({ data, weekStart, setWeekStart, updateSession, selectSession, goWorkout }: { data: AppData; weekStart: string; setWeekStart: (weekStart: string) => void; updateSession: (session: WorkoutSession) => void; selectSession: (session: WorkoutSession) => void; goWorkout: () => void }) {
+  const days = getWeekDays(weekStart);
   const statuses: WorkoutStatus[] = ["planned", "completed", "skipped", "moved"];
   return (
     <div className="space-y-6">
-      <header><p className="text-sm font-semibold text-emerald">Гибкий недельный цикл</p><h2 className="mt-2 text-4xl font-black">Календарь тренировок</h2></header>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="text-sm font-semibold text-emerald">Гибкий недельный цикл</p><h2 className="mt-2 text-4xl font-black">Календарь тренировок</h2></div>
+        <WeekNavigator weekStart={weekStart} setWeekStart={setWeekStart} />
+      </header>
       <div className="grid gap-4 lg:grid-cols-7">
         {days.map((day) => {
           const sessions = data.sessions.filter((session) => session.date === day.date);
@@ -36,7 +40,7 @@ export function CalendarPage({ data, updateSession, selectSession, goWorkout }: 
           );
         })}
       </div>
-      <p className="text-sm text-white/45">Даты можно двигать как угодно: цикл Верх A → Низ + плечи → Верх B сохраняется в самих тренировках.</p>
+      <p className="text-sm text-white/45">Даты можно двигать как угодно: цикл Верх #1 → Низ + плечи #2 → Верх + ноги #3 сохраняется в самих тренировках.</p>
     </div>
   );
 }

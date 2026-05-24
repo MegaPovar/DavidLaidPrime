@@ -3,7 +3,7 @@ import { WorkoutTemplate } from "../types";
 export const workoutTemplates: WorkoutTemplate[] = [
   {
     id: "upper-a",
-    name: "Верх A",
+    name: "Верх #1",
     description: "Грудь + спина + руки",
     exercises: [
       { id: "bench-press", name: "Жим штанги лёжа", primaryMuscles: ["грудь"], secondaryMuscles: ["трицепс", "передняя дельта"], targetSets: 3, minReps: 6, maxReps: 10, targetRirMin: 1, targetRirMax: 2 },
@@ -17,7 +17,7 @@ export const workoutTemplates: WorkoutTemplate[] = [
   },
   {
     id: "lower-shoulders",
-    name: "Низ + плечи",
+    name: "Низ + плечи #2",
     description: "Ноги, плечи, икры, пресс",
     exercises: [
       { id: "leg-press", name: "Жим ногами", primaryMuscles: ["квадрицепс"], secondaryMuscles: ["ягодицы"], targetSets: 3, minReps: 8, maxReps: 12, targetRirMin: 1, targetRirMax: 2 },
@@ -32,7 +32,7 @@ export const workoutTemplates: WorkoutTemplate[] = [
   },
   {
     id: "upper-b-leg-finisher",
-    name: "Верх B + ноги добивка",
+    name: "Верх + ноги #3",
     description: "Верх тела и лёгкий добор ног",
     exercises: [
       { id: "incline-db-press", name: "Жим гантелей на наклонной / тренажёр на грудь", primaryMuscles: ["грудь"], secondaryMuscles: ["трицепс", "передняя дельта"], targetSets: 3, minReps: 8, maxReps: 12, targetRirMin: 1, targetRirMax: 2 },

@@ -4,11 +4,11 @@ import { AppData, DailyRecoveryLog } from "../types";
 import { Button, Card, Input, Textarea } from "../components/ui";
 import { getWeekDays, prettyDate } from "../utils/dates";
 
-export function Recovery({ data, updateRecovery }: { data: AppData; updateRecovery: (log: DailyRecoveryLog) => void }) {
-  const days = getWeekDays();
+export function Recovery({ data, weekStart, updateRecovery }: { data: AppData; weekStart: string; updateRecovery: (log: DailyRecoveryLog) => void }) {
+  const days = getWeekDays(weekStart);
   const today = new Date().toISOString().slice(0, 10);
   const [activeDate, setActiveDate] = useState(days.some((day) => day.date === today) ? today : days[0].date);
-  const log = data.recoveryLogs.find((item) => item.date === activeDate) ?? { date: activeDate, sleepHours: 7.5, sleepQuality: 7, steps: 8000, energy: 7, mood: 7, bodyWeight: 82, comment: "" };
+  const log = data.recoveryLogs.find((item) => item.date === activeDate) ?? { date: activeDate, sleepHours: 0, sleepQuality: 0, steps: 0, energy: 0, mood: 0, bodyWeight: 0, comment: "" };
   const save = (patch: Partial<DailyRecoveryLog>) => updateRecovery({ ...log, ...patch });
   return (
     <div className="space-y-6">

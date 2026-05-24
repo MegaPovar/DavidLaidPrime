@@ -4,11 +4,12 @@ import { Card, Button, Progress, Stat, Badge } from "../components/ui";
 import { computeWeeklyReview, getWeekRecovery, getWeekSessions, workoutProgress } from "../utils/metrics";
 import { prettyDate, weekLabel } from "../utils/dates";
 import { MiniAreaChart } from "../components/Charts";
+import { WeekNavigator } from "../components/WeekNavigator";
 
-export function Dashboard({ data, setPage, selectSession }: { data: AppData; setPage: (page: Page) => void; selectSession: (session: WorkoutSession) => void }) {
-  const review = computeWeeklyReview(data);
-  const sessions = getWeekSessions(data);
-  const recovery = getWeekRecovery(data);
+export function Dashboard({ data, weekStart, setWeekStart, setPage, selectSession }: { data: AppData; weekStart: string; setWeekStart: (weekStart: string) => void; setPage: (page: Page) => void; selectSession: (session: WorkoutSession) => void }) {
+  const review = computeWeeklyReview(data, weekStart);
+  const sessions = getWeekSessions(data, weekStart);
+  const recovery = getWeekRecovery(data, weekStart);
   const hasRecoveryData = recovery.some((log) => log.sleepHours > 0 || log.steps > 0 || log.energy > 0);
   const next = sessions.find((session) => session.status === "planned") ?? sessions[0];
   const chart = recovery.map((log) => ({ name: log.date.slice(5), Сон: log.sleepHours, Шаги: Math.round(log.steps / 1000) }));
@@ -17,13 +18,16 @@ export function Dashboard({ data, setPage, selectSession }: { data: AppData; set
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-emerald">Текущая неделя: {weekLabel()}</p>
+          <p className="text-sm font-semibold text-emerald">Текущая неделя: {weekLabel(weekStart)}</p>
           <h2 className="mt-2 text-4xl font-black tracking-normal text-white">Центр прогресса</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => next && (selectSession(next), setPage("workout"))}><Play size={18} />Начать тренировку</Button>
-          <Button variant="ghost" onClick={() => setPage("recovery")}><Moon size={18} />Записать сон</Button>
-          <Button variant="ghost" onClick={() => setPage("review")}><TrendingUp size={18} />Посмотреть неделю</Button>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <WeekNavigator weekStart={weekStart} setWeekStart={setWeekStart} />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => next && (selectSession(next), setPage("workout"))}><Play size={18} />Начать тренировку</Button>
+            <Button variant="ghost" onClick={() => setPage("recovery")}><Moon size={18} />Записать сон</Button>
+            <Button variant="ghost" onClick={() => setPage("review")}><TrendingUp size={18} />Посмотреть неделю</Button>
+          </div>
         </div>
       </header>
 

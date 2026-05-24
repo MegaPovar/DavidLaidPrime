@@ -1,13 +1,17 @@
-import { Award, Moon, Sparkles } from "lucide-react";
+import { Award, Download, Moon, Sparkles } from "lucide-react";
 import { AppData } from "../types";
-import { Badge, Card, Progress, Stat } from "../components/ui";
+import { Badge, Button, Card, Progress, Stat } from "../components/ui";
 import { MiniAreaChart, MiniBarChart } from "../components/Charts";
 import { computeWeeklyReview, exerciseBadge, getWeekRecovery, getWeekSessions, weekConclusion, workoutVolume } from "../utils/metrics";
+import { WeekNavigator } from "../components/WeekNavigator";
+import { exportWeekCsv } from "../utils/exportWeek";
 
-export function WeekReview({ data }: { data: AppData }) {
-  const review = computeWeeklyReview(data);
-  const recovery = getWeekRecovery(data);
-  const sessions = getWeekSessions(data);
+export function WeekReview({ data, weekStart, setWeekStart }: { data: AppData; weekStart: string; setWeekStart: (weekStart: string) => void }) {
+  const review = computeWeeklyReview(data, weekStart);
+  const recovery = getWeekRecovery(data, weekStart);
+  const sessions = getWeekSessions(data, weekStart);
+  const hasRecoveryData = recovery.some((log) => log.sleepHours > 0 || log.steps > 0 || log.energy > 0);
+  const hasWorkoutData = sessions.some((session) => session.status !== "planned" || session.exerciseLogs.some((log) => log.sets.some((set) => set.completed)));
   const sleep = recovery.map((log) => ({ name: log.date.slice(5), Сон: log.sleepHours }));
   const steps = recovery.map((log) => ({ name: log.date.slice(5), Шаги: log.steps }));
   const weight = recovery.map((log) => ({ name: log.date.slice(5), Вес: log.bodyWeight }));
@@ -25,7 +29,13 @@ export function WeekReview({ data }: { data: AppData }) {
 
   return (
     <div className="space-y-6">
-      <header><p className="text-sm font-semibold text-emerald">Week Review</p><h2 className="mt-2 text-4xl font-black">Итог недели</h2></header>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="text-sm font-semibold text-emerald">Week Review</p><h2 className="mt-2 text-4xl font-black">Итог недели</h2></div>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <WeekNavigator weekStart={weekStart} setWeekStart={setWeekStart} />
+          <Button variant="ghost" onClick={() => exportWeekCsv(data, weekStart)}><Download size={18} />Экспорт недели в Excel</Button>
+        </div>
+      </header>
       <div className="grid gap-4 md:grid-cols-4">
         <Stat label="Тренировки" value={`${review.completedWorkouts}/${review.plannedWorkouts}`} />
         <Stat label="Сон" value={`${review.averageSleep.toFixed(1)} ч`} />
@@ -33,10 +43,10 @@ export function WeekReview({ data }: { data: AppData }) {
         <Stat label="Энергия" value={`${review.averageEnergy.toFixed(1)}/10`} />
       </div>
       <Card className="grid gap-5 lg:grid-cols-[.7fr_1.3fr] lg:items-center">
-        <div><div className="flex items-center gap-3"><Award className="text-emerald" /><h3 className="text-2xl font-black">Weekly score: {review.weeklyScore}</h3></div><p className="mt-3 text-white/62">{weekConclusion(review.weeklyScore)}</p><div className="mt-5"><Progress value={review.weeklyScore} /></div></div>
+        <div><div className="flex items-center gap-3"><Award className="text-emerald" /><h3 className="text-2xl font-black">Weekly score: {review.weeklyScore}</h3></div><p className="mt-3 text-white/62">{review.completedWorkouts === 0 && !hasRecoveryData ? "Неделя ещё не заполнена. Начни отмечать тренировки и восстановление." : weekConclusion(review.weeklyScore)}</p><div className="mt-5"><Progress value={review.weeklyScore} /></div></div>
         <div className="grid gap-3 sm:grid-cols-3">
-          {review.averageSleep < 7 && <Badge tone="red"><Moon size={14} /> Сон просел. Рост мышц и восстановление могут ухудшиться.</Badge>}
-          {review.completedWorkouts < 2 && <Badge tone="red">Недостаточно тренировочного стимула на этой неделе.</Badge>}
+          {hasRecoveryData && review.averageSleep < 7 && <Badge tone="red"><Moon size={14} /> Сон просел. Рост мышц и восстановление могут ухудшиться.</Badge>}
+          {hasWorkoutData && review.completedWorkouts < 2 && <Badge tone="red">Недостаточно тренировочного стимула на этой неделе.</Badge>}
           {review.weeklyScore >= 85 && <Badge tone="green"><Sparkles size={14} /> Неделя сильная. Можно продолжать прогрессию.</Badge>}
         </div>
       </Card>

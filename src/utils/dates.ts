@@ -1,17 +1,30 @@
-import { addDays, format, isWithinInterval, parseISO, startOfWeek } from "date-fns";
+import { addDays, format, isBefore, isWithinInterval, parseISO, startOfWeek } from "date-fns";
 import { ru } from "date-fns/locale";
+
+export const APP_START_WEEK = "2026-05-25";
 
 export const isoDate = (date: Date) => format(date, "yyyy-MM-dd");
 
-export const currentWeekStart = () => isoDate(startOfWeek(new Date(), { weekStartsOn: 1 }));
+export const currentWeekStart = () => {
+  const start = isoDate(startOfWeek(new Date(), { weekStartsOn: 1 }));
+  return isBefore(parseISO(start), parseISO(APP_START_WEEK)) ? APP_START_WEEK : start;
+};
+
+export const nextWeek = (weekStart: string) => isoDate(addDays(parseISO(weekStart), 7));
+
+export const previousWeek = (weekStart: string) => {
+  const previous = isoDate(addDays(parseISO(weekStart), -7));
+  return isBefore(parseISO(previous), parseISO(APP_START_WEEK)) ? APP_START_WEEK : previous;
+};
 
 export const getWeekDays = (weekStart = currentWeekStart()) => {
   const start = parseISO(weekStart);
+  const labels = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
   return Array.from({ length: 7 }, (_, index) => {
     const date = addDays(start, index);
     return {
       date: isoDate(date),
-      day: format(date, "EE", { locale: ru }),
+      day: labels[index],
       label: format(date, "d MMM", { locale: ru }),
     };
   });
